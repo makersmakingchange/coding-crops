@@ -49,7 +49,7 @@ const Instructions: React.FC<InstructionsProps> = ({ level }) => {
         const step = stepsRef.current[stepIndex];
 
         if (step) {
-            const heading = stepsRef.current[stepIndex].title + " of " + getLevelConfig(level)?.label + " ";
+            const heading = stepsRef.current[stepIndex].title + " of " + getLevelConfig(level)?.label + "! ";
             A11yAnnouncer.announce(heading + returnStepLabel(step.content));
         }
     }, [stepIndex, level]);
