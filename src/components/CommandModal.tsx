@@ -42,7 +42,7 @@ const CommandModal: React.FC<CommandModalProps> = ({ isOpen, onClose, onCommandS
     };
 
     const commands: Command[] = [
-        { label: 'Run All Day', action: () => (document.querySelector('#runAllButton') as HTMLElement)?.click() },
+        { label: 'Run All Days', action: () => (document.querySelector('#runAllButton') as HTMLElement)?.click() },
         { label: 'Run One Day', action: () => (document.querySelector('#runDayButton') as HTMLElement)?.click() },
         { label: 'Go to Toolbox', action: () => (document.querySelector('.blocklyToolbox') as HTMLElement)?.focus() },
         { label: 'Go to Workspace', action: () => focusBlocklyWorkspace() },
@@ -50,7 +50,6 @@ const CommandModal: React.FC<CommandModalProps> = ({ isOpen, onClose, onCommandS
         { label: 'Go to Instructions Panel', action: () => (document.querySelector('#instructionsPanel') as HTMLElement)?.focus() },
         { label: 'Go to Level Button', action: () => (document.querySelector('.level-selector') as HTMLElement)?.focus() },
         { label: 'Go to Run Code Button', action: () => (document.querySelector('.run-code-button') as HTMLElement)?.focus() },
-        { label: 'Go to Updates Button', action: () => (document.querySelector('.update-button') as HTMLElement)?.focus() },
         { label: 'Reset Farm', action: () => resetGame() },
         { label: 'Show Updates', action: () => (document.querySelector('.update-button') as HTMLElement)?.click() },
         { label: 'Open Shortcuts Menu', action: () => toggleShortcutDialog() },
