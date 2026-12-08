@@ -81,6 +81,7 @@ export function setupBlockly(blocklyContainer: HTMLElement,
         }
 
         ws.addChangeListener(Blockly.Events.disableOrphans);
+        labelToolbox(ws);
         setScreenReaderMode(true);
         Blockly.ShortcutItems.registerNavigationShortcuts();
 
@@ -144,8 +145,22 @@ if (toggleScreenreader) {
 
 export function updateToolboxMap(ws: WorkspaceSvg, level: number) {
     ws.updateToolbox(toolboxMap[level]);
+    labelToolbox(ws);
 
     return ws;
+}
+
+function labelToolbox(ws: WorkspaceSvg) {
+    // add toolbox heading to blocklyToolboxCategoryGroup
+    const treeEl = ws.getInjectionDiv().querySelector<HTMLElement>('.blocklyToolbox [role="tree"]');
+    if (!treeEl) return;
+
+    if (document.getElementById('toolbox-heading')) {
+        treeEl.setAttribute('aria-labelledby', 'toolbox-heading');
+        treeEl.removeAttribute('aria-label');
+    } else {
+        treeEl.setAttribute('aria-label', 'Toolbox');
+    }
 }
 
 export function focusBlocklyWorkspace() {
