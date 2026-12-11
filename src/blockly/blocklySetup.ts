@@ -5,6 +5,7 @@
  */
 
 import * as Blockly from 'blockly/core';
+import 'blockly/blocks';
 import DarkTheme from '@blockly/theme-dark';
 import {installAllBlocks as installColourBlocks} from '@blockly/field-colour';
 import {WorkspaceSearch} from '@blockly/plugin-workspace-search';
@@ -161,6 +162,22 @@ function labelToolbox(ws: WorkspaceSvg) {
     } else {
         treeEl.setAttribute('aria-label', 'Toolbox');
     }
+
+    labelToolboxSearch(ws);
+}
+
+const TOOLBOX_SEARCH_HINT = 'You can start typing to search for blocks, use the right arrow key to navigate into the categories, or searched blocks, and up and down arrow keys to navigate through the categories in the toolbox.';
+
+function labelToolboxSearch(ws: WorkspaceSvg) {
+    const searchEl = ws.getInjectionDiv().querySelector<HTMLInputElement>('.blocklyToolbox input[type="search"]');
+    if (!searchEl) return;
+
+    searchEl.setAttribute('aria-label', 'Search blocks');
+    if (document.getElementById('toolbox-search-hint')) {
+        searchEl.setAttribute('aria-describedby', 'toolbox-search-hint');
+    } else {
+        searchEl.setAttribute('aria-description', TOOLBOX_SEARCH_HINT);
+    }
 }
 
 export function focusBlocklyWorkspace() {
@@ -182,7 +199,26 @@ export function focusBlocklyToolbox() {
     // }
 }
 
+function customizeSetVariableAria() {
+    const original = Blockly.Blocks['variables_set'];
+    if (!original || original.__ariaCustomized) return;
+
+    const originalInit = original.init;
+    original.init = function (this: Blockly.Block) {
+        originalInit.call(this);
+        for (const input of this.inputList) {
+            for (const field of input.fieldRow) {
+                if (field instanceof Blockly.FieldLabel && field.getText().trim() === 'to') {
+                    field.getAriaValue = () => 'to equal';
+                }
+            }
+        }
+    };
+    original.__ariaCustomized = true;
+}
+
 function addBlocks() {
+    customizeSetVariableAria();
     installColourBlocks({
         javascript: javascriptGenerator,
     });
