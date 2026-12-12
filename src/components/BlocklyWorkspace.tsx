@@ -4,28 +4,29 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, {useEffect, useRef, useState} from 'react';
-import {updateToolboxMap, setupBlockly} from '../blockly/blocklySetup';
-import {javascriptGenerator} from 'blockly/javascript';
+import React, { useEffect, useRef, useState } from 'react';
+import { updateToolboxMap, setupBlockly } from '../blockly/blocklySetup';
+import { javascriptGenerator } from 'blockly/javascript';
 
 import * as levelManager from '../blockly/levelManager';
 import { getLevelConfig } from '../blockly/levelManager';
-import {WorkspaceSvg} from "blockly";
+import { WorkspaceSvg } from "blockly";
 import farmManager from "../farm/FarmManagerSingleton";
-import {FarmEvents} from "../farm/FarmEvents";
+import { FarmEvents } from "../farm/FarmEvents";
 import A11yAnnouncer from "../accessibility/A11yAnnouncer";
 
 interface BlocklyProps {
     level: number | string,
     runMode: "all" | "day";
+    onRunModeChange?: (newMode: "all" | "day") => void;
 }
 
 const BlocklyWorkspace: React.FC<BlocklyProps> = ({
                                                       level,
-                                                      runMode }) => {
+                                                      runMode,
+                                                      onRunModeChange }) => {
     const blocklyDiv = useRef<HTMLDivElement>(null);
     const workspaceRef = useRef<WorkspaceSvg | null>(null);
-    const runModeRef = useRef(runMode);
     const [isRunning, setIsRunning] = useState(false);
     const wasRunning = useRef(false);
 
@@ -37,9 +38,7 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
 
         if (!workspaceRef.current) {
             workspaceRef.current = setupBlockly(blocklyDiv.current, toolboxLevel, () => {
-                if (runModeRef.current === "day") {
-                    farmManager.resetActionQueue();
-                }
+                farmManager.resetActionQueue();
             });
 
         } else {
@@ -64,16 +63,7 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
     }, [level]);
 
     useEffect(() => {
-        runModeRef.current = runMode;
-        FarmEvents.dispatch.resetSummaries();
-    }, [runMode]);
-
-    useEffect(() => {
         const handleShortcuts = (e: KeyboardEvent) => {
-            // const cmdOrCtrl = e.metaKey || e.ctrlKey;
-
-            if (e.altKey && (e.key === 'r' || e.key === 'R'))
-                (document.querySelector('#runCodeButton') as HTMLElement)?.focus();
         };
 
         window.addEventListener('keydown', handleShortcuts);
@@ -87,13 +77,23 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
     }, [isRunning]);
 
     const handleRunOneDay = async () => {
-        runMode = "day";
-        await handleRunCode();
+        if (!isRunning) {
+            if (onRunModeChange) {
+                onRunModeChange("day");
+            }
+            runMode = "day";
+            await handleRunCode();
+        }
     }
 
     const handleRunAllDays = async () => {
-        runMode = "all";
-        await handleRunCode();
+        if (!isRunning) {
+            if (onRunModeChange) {
+                onRunModeChange("all");
+            }
+            runMode = "all"
+            await handleRunCode();
+        }
     }
 
     const handleRunCode = async () => {
@@ -105,7 +105,6 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
 
         if (runMode === "day") {
             if (!farmManager.hasActions?.()) {
-                console.log("Starting 1-Day run: loading code");
                 farmManager.reset();
                 FarmEvents.dispatch.resetSummaries();
                 farmManager.storeGeneratedCode(code);
@@ -137,20 +136,18 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
             <div id="blocklyDiv" ref={blocklyDiv}></div>
             <div className="run-controls">
                 <button
-                    className="run-code-button day"
+                    id="runDayButton"
+                    className={`run-code-button day ${isRunning? "disabled" : " " }`}
                     onClick={handleRunOneDay}
-                    disabled={isRunning}
-                    aria-disabled={isRunning}
                     aria-label={`Run One Day`}
                     tabIndex={0}
                 >
                     Run One Day
                 </button>
                 <button
-                    className="run-code-button all"
+                    id="runAllButton"
+                    className={`run-code-button all ${isRunning? "disabled" : " " }`}
                     onClick={handleRunAllDays}
-                    disabled={isRunning}
-                    aria-disabled={isRunning}
                     aria-label={`Run All Days`}
                     tabIndex={0}
                 >

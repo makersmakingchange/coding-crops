@@ -4,15 +4,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {CropType, Tile, TileState} from "./Tile";
+import {CropType, GrowthStage, Tile, TileState} from "./Tile";
 import FarmA11y from '../accessibility/FarmA11y';
 import {FarmEvents} from "./FarmEvents";
 import A11yAnnouncer from "../accessibility/A11yAnnouncer";
 import AudioManager, {SoundEffect} from "../audio/AudioManager";
 
+interface CropSummary {
+    seedling: number;
+    growing: number;
+    mature: number;
+}
+
 export class FarmManager {
     private day: number;
     private harvestCount: number = 0;
+    private harvestedByCrop: Map<CropType, number> = new Map();
+
     private gridSize: number;
     private grid: Tile[][];
     private listeners: (() => void)[] = [];
@@ -34,6 +42,7 @@ export class FarmManager {
     reset(): void {
         this.day = 1;
         this.harvestCount = 0;
+        this.harvestedByCrop.clear();
         this.grid = this.initializeGrid();
         this.generatedCode = null;
         this.processingQueue = false;
@@ -81,10 +90,46 @@ export class FarmManager {
         );
     }
 
-    getDay(): number { return this.day; }
-    getCropsHarvested(): number { return this.harvestCount; }
+    private getCropSummary(): Map<CropType, CropSummary> {
+        let summary: Map<CropType, CropSummary> = new Map();
+        for (const row of this.grid) {
+            for (const tile of row) {
+                const state = tile.getTileState();
 
-    plant(row: number, col: number): boolean {
+                if (state.type === null) {
+                    continue;
+                }
+
+                if (!summary.has(state.type)) {
+                    summary.set(state.type, {
+                        seedling: 0,
+                        growing: 0,
+                        mature: 0,
+                    });
+                }
+
+                const crop = summary.get(state.type)!;
+
+                switch (state.growthStage) {
+                    case GrowthStage.SEEDLING:
+                        crop.seedling++;
+                        break;
+
+                    case GrowthStage.GROWING:
+                        crop.growing++;
+                        break;
+
+                    case GrowthStage.MATURE:
+                        crop.mature++;
+                        break;
+                }
+            }
+        }
+
+        return summary;
+    }
+
+    checkTileState(row: number, col: number, state: string): boolean {
         const r = row - 1;
         const c = col - 1;
 
@@ -93,13 +138,53 @@ export class FarmManager {
             return false;
         }
 
-        const tile = this.grid[r][c];
-        if (!tile.plant(CropType.Sunflower)) {
-            this.log(`Cannot plant. Tile ${row},${col} already has a plant`, "warning");
+        const tile: TileState = this.grid[r][c].getTileState();
+        if (state == "WATERED") {
+            return tile.watered;
+        } else if (state == "NOT EMPTY") {
+            return tile.growthStage != GrowthStage.EMPTY;
+        }
+        return (tile.growthStage == GrowthStage[state as keyof typeof GrowthStage]);
+    }
+
+    getDay(): number { return this.day; }
+    getCropsHarvested(): number { return this.harvestCount; }
+    getHarvestedByCrop(): Record<CropType, number> {
+        return {
+            [CropType.Sunflower]: this.harvestedByCrop.get(CropType.Sunflower) ?? 0,
+            [CropType.Corn]: this.harvestedByCrop.get(CropType.Corn) ?? 0,
+            [CropType.Pumpkin]: this.harvestedByCrop.get(CropType.Pumpkin) ?? 0,
+        };
+    }
+
+    public getCropEmoji(type: CropType): string {
+        switch (type) {
+            case CropType.Sunflower:
+                return "🌻";
+            case CropType.Corn:
+                return "🌽";
+            case CropType.Pumpkin:
+                return "🎃";
+        }
+    }
+
+    plant(row: number, col: number, type: string): boolean {
+        const r = row - 1;
+        const c = col - 1;
+
+        if (!this.isValidCoordinate(r, c)) {
+            this.log(`Unable to plant on invalid tile ${row},${col}`, "warning");
             return false;
         }
 
-        this.log(`Planted sunflower at (${row},${col})`);
+        const tile = this.grid[r][c];
+
+        if (!tile.plant(CropType[type as keyof typeof CropType])) {
+            this.log(`Cannot plant. Tile ${row},${col} already has a plant!`, "warning");
+            return false;
+        }
+
+        this.log(`Planted a ${(type as keyof typeof CropType).toLowerCase()} at row ${row}, column ${col}.`);
         AudioManager.play(SoundEffect.Plant);
         this.notify();
         return true;
@@ -110,18 +195,27 @@ export class FarmManager {
         const c = col - 1;
 
         if (!this.isValidCoordinate(r, c)) {
-            this.log(`Invalid coordinates. ${row},${col}`, "warning");
+            this.log(`Unable to harvest invalid tile at ${row}, ${col}.`, "warning");
             return false;
         }
 
         const tile = this.grid[r][c];
+        const cropType = tile.getTileState().type;
+
         if (!tile.harvest()) {
             this.log(`Cannot harvest. Tile at ${row},${col} is empty or not mature.`, "warning");
             return false;
         }
 
         this.harvestCount++;
-        this.log(`Harvested crop at (${row},${col})`);
+
+        if (cropType !== null) {
+            const currentCount = this.harvestedByCrop.get(cropType) || 0;
+            this.harvestedByCrop.set(cropType, currentCount + 1);
+        }
+
+        this.log(`Harvested a ${CropType[cropType!].toLowerCase()} at ${row},${col}`);
+
         AudioManager.play(SoundEffect.Harvest);
         this.notify();
         return true;
@@ -133,7 +227,7 @@ export class FarmManager {
         const c = col - 1;
 
         if (!this.isValidCoordinate(r, c)) {
-            this.log(`Invalid coordinates. ${row},${col}`, "warning");
+            this.log(`Unable to water invalid tile ${row},${col}.`, "warning");
             return false;
         }
 
@@ -143,7 +237,7 @@ export class FarmManager {
             return false;
         }
 
-        this.log(`Watered tile (${row},${col})`);
+        this.log(`Watered tile at row ${row}, column ${col}.`);
         AudioManager.play(SoundEffect.Water);
         this.notify();
         return true;
@@ -152,7 +246,7 @@ export class FarmManager {
 
     nextDay() {
         this.day++;
-        this.log(`Day ${this.day} begins`);
+        this.log(`Day ${this.day} begins.`);
 
         for (const row of this.grid) {
             for (const tile of row) {
@@ -178,6 +272,22 @@ export class FarmManager {
         this.enqueue(nextDayFn);
     }
 
+    insertActions(actions: (() => void)[]) {
+        this.actionQueue.unshift(...actions.reverse());
+    }
+
+    // Enqueue the if condition
+    enqueueIf(
+        condition: () => boolean,
+        actions: (() => void)[]
+    ) {
+        this.enqueue(() => {
+            if (condition()) {
+                this.insertActions(actions);
+            }
+        });
+    }
+
     private async processQueue() {
         if (this.processingQueue) return;  // Prevent concurrent queue processing
         this.processingQueue = true;
@@ -192,7 +302,7 @@ export class FarmManager {
             await new Promise(r => setTimeout(r, 300));
         }
         FarmEvents.dispatch.endDay();
-        A11yAnnouncer.announce(`Farm updated. Day ${this.day} complete. ${this.harvestCount} crops harvested.`, 0);
+        A11yAnnouncer.announce(`Farm updated. Day ${this.day} complete. ${FarmA11y.getHarvestSummary(this.getHarvestedByCrop())}`, 0);
 
         this.processingQueue = false;
     }
@@ -215,7 +325,6 @@ export class FarmManager {
         if (!this.generatedCode) return;
 
         try {
-            console.log("Running all blocks:\n", this.generatedCode);
 
             this.executeGeneratedCode();
 
@@ -231,7 +340,6 @@ export class FarmManager {
     // Run up to the block/action before Next Day until the next click
     async runDay() {
         if (this.actionQueue.length === 0) {
-            console.log("No actions left.");
             this.isPausedAtNextDay = false;
             return;
         }
@@ -239,16 +347,14 @@ export class FarmManager {
         try {
             while (this.actionQueue.length > 0) {
                 const action = this.actionQueue[0]!;
-                console.log("Running action:", action);
 
                 if ((action as any).isNextDay) {
                     if (!this.isPausedAtNextDay) {
-                        console.log("Next Day block reached. Pausing until next click.");
+                        A11yAnnouncer.announce(`Running Day ${this.day}.`, 0);
                         FarmEvents.dispatch.endDay();
                         this.isPausedAtNextDay = true;
                         return;
                     } else {
-                        console.log("Executing nextDay now.");
                         this.actionQueue.shift()!();
                         await new Promise(r => setTimeout(r, 300));
                         this.isPausedAtNextDay = false;
@@ -258,6 +364,7 @@ export class FarmManager {
                     await new Promise(r => setTimeout(r, 300));
                 }
             }
+            A11yAnnouncer.announce(`Running Day ${this.day}.`, 0);
             FarmEvents.dispatch.endDay();
         } catch (err) {
             FarmEvents.dispatch.error(String(err));

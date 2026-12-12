@@ -1,5 +1,21 @@
 {
-  "goal": "Plant, water and harvest 1 crop.",
-  "hint": "Use the 'Plant' block to grow crops, the 'Water' block to speed up growth and the 'Harvest' block to harvest the crops.",
-  "levelNumber": 1
+  "level": 1,
+  "steps": [
+    {
+      "title": "Goal",
+      "content": "Help the farmer harvest a crop!"
+    },
+    {
+      "title": "Step 1",
+      "content": "From the {Farm}[category-farm] category, add a {harvest row (1) column (1)}[block-harvest] block and place it below all other blocks inside the {begin}[block-begin] block."
+    },
+    {
+      "title": "Step 2",
+      "content": "Inside the {harvest row (1) column (1)}[block-harvest] block, change the number for the column from 1 to 2 so that it is the same as in the plant and water blocks."
+    },
+    {
+      "title": "Step 3",
+      "content": "Press the {Run All Days}[button-run-all-days] button. Has 1 crop been harvested? Great job!"
+    }
+  ]
 }

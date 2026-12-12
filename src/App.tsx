@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from "react";
 import BlocklyWorkspace from './components/BlocklyWorkspace';
 import FarmGrid from './components/FarmGrid';
 import LevelSelector from './components/LevelSelector';
@@ -13,6 +13,10 @@ import Instructions from './components/Instructions';
 import UpdatesModal from "./components/UpdatesModal";
 import ErrorDialog from "./components/ErrorDialog";
 import VersionModal from "./components/VersionModal";
+import CommandModal from "./components/CommandModal";
+import type {Command} from "./components/CommandModal";
+import InfoModal from "./components/InfoModal";
+import ShortcutsModal from "./components/ShortcutsModal";
 import farmManager from './farm/FarmManagerSingleton';
 import FarmA11y from './accessibility/FarmA11y';
 import { Warning } from './types';
@@ -21,13 +25,16 @@ import blocklyAttr from './assets/built-with-blockly-badge.png';
 import nssLogo from './assets/NSS_Logo_White.svg';
 import mmcLogo from './assets/MMC_Logo_White.svg';
 import './styles/index.css';
+import './styles/customBlockly.css';
 import A11yAnnouncer from "./accessibility/A11yAnnouncer";
 import {FarmEvents} from "./farm/FarmEvents";
 import {useKeyboardShortcuts} from "./hooks/useKeyboardShortcuts";
 import {useFarmEndDay} from "./hooks/useFarmEndDay";
-import CommandModal from "./components/CommandModal";
-import type {Command} from "./components/CommandModal";
-import {focusBlocklyToolbox, focusBlocklyWorkspace, toggleShortcutDialog} from "./blockly/blocklySetup";
+import {
+    focusBlocklyWorkspace,
+    toggleScreenReaderMode,
+} from "./blockly/blocklySetup";
+import {CropType} from "./farm/Tile";
 
 type AppProps = {
     mode?: 'internal' | 'production' | 'testing';
@@ -35,16 +42,20 @@ type AppProps = {
 
 function App({mode = 'production'}: AppProps) {
     const [level, setLevel] = useState(mode == "internal" ? "basic" : 1);
-    const [tileData, setTileData] = useState(farmManager.getTileState());
-    const [summaries, setSummaries] = useState(FarmA11y.getQuickSummaries());
 
     const [runMode, setRunMode] = useState<'all' | 'day'>('all');
     const runModeRef = useRef(runMode);
+    const [screenReaderMode, setScreenReaderMode] = useState(true);
+
+    const [tileData, setTileData] = useState(farmManager.getTileState());
+    const [summaries, setSummaries] = useState(runMode == 'all' ? FarmA11y.getQuickSummaries() : FarmA11y.getAllSummaries());
 
     const [isCommandPaletteOpen, setCommandPaletteOpen] = useState(false);
     const [pendingCommand, setPendingCommand] = useState<Command | null>(null);
     const [isVersionOpen, setVersionOpen] = useState(false);
     const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
+    const [isInfoOpen, setIsInfoOpen] = useState(true);
+    const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
     const [warnings, setWarnings] = useState<Warning[]>([]);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,7 +86,11 @@ function App({mode = 'production'}: AppProps) {
         const handler = () => {
             FarmA11y.reset();
             setWarnings([]);
-            setSummaries([...FarmA11y.getQuickSummaries()]);
+            if (runMode == "day") {
+                setSummaries([...FarmA11y.getAllSummaries()]);
+            } else {
+                setSummaries([...FarmA11y.getQuickSummaries()]);
+            }
         };
         FarmEvents.on("farm:reset-summaries", handler);
         return () => FarmEvents.off("farm:reset-summaries", handler);
@@ -87,6 +102,9 @@ function App({mode = 'production'}: AppProps) {
             if (type === "warning") {
                 const day = farmManager.getDay();
                 setWarnings(prev => [...prev, { day, message }]);
+            }
+            else if (type === "info") {
+                FarmA11y.announceEvent(message);
             }
         };
 
@@ -102,55 +120,88 @@ function App({mode = 'production'}: AppProps) {
 
     useFarmEndDay(runModeRef, setSummaries);
 
+    const stepInstructions = (direction: 'next' | 'prev') => {
+        if (document.querySelector('dialog[open]')) return;
+
+        const button = document.querySelector<HTMLButtonElement>(
+            direction === 'next' ? '#instructionsNextButton' : '#instructionsPrevButton'
+        );
+        if (!button) return;
+
+        if (button.disabled) {
+            A11yAnnouncer.announce(direction === 'next' ? 'Last step.' : 'First step.');
+            return;
+        }
+
+        button.click();
+    };
+
+    const repeatInstruction = () => {
+        if (document.querySelector('dialog[open]')) return;
+        window.dispatchEvent(new Event('instructions:repeat'));
+    };
+
+
     useKeyboardShortcuts({
         gt: () => {
-            console.log("Go to Toolbox");
             (document.querySelector('.blocklyToolbox') as HTMLElement | null)?.focus();
         },
         gu: () => {
-            console.log("Go to Updates button");
             (document.querySelector('.update-button') as HTMLElement | null)?.focus();
         },
         gr: () => {
-            console.log("Go to run button");
-            (document.querySelector('#runCodeButton') as HTMLElement | null)?.focus();
+            (document.querySelector('#runAllButton') as HTMLElement | null)?.focus();
         },
         gc: () => {
-            console.log("Go to controls bar");
-            (document.querySelector('#controls-heading') as HTMLElement | null)?.focus();
+            (document.querySelector('.controls-bar') as HTMLElement | null)?.focus();
         },
         gf: () => {
-            console.log("Go to farm grid");
             (document.querySelector('.tile') as HTMLElement | null)?.focus()
         },
         gi: () => {
-            console.log("Go to instructions panel");
             (document.querySelector('.instructions-panel') as HTMLElement | null)?.focus()
         },
+        ra: () => {
+            (document.querySelector('#runAllButton') as HTMLElement | null)?.click();
+        },
+        ro: () => {
+            (document.querySelector('#runDayButton') as HTMLElement | null)?.click();
+        },
+        'shift+a': () => {
+            toggleScreenReaderMode(true);
+        }
     }, true);
 
     useKeyboardShortcuts({
-        t: () => focusBlocklyToolbox(),
+        // t: () => focusBlocklyToolbox(),
         w: () => focusBlocklyWorkspace(),
-        '/': () => toggleShortcutDialog(),
+        u: () => setIsUpdatesOpen(true),
+        '/': () => setIsShortcutsOpen(open => !open),
+        '?': () => setIsInfoOpen(!isInfoOpen),
+        ']': () => stepInstructions('next'),
+        '[': () => stepInstructions('prev'),
+        '\\': () => repeatInstruction(),
     })
 
     useKeyboardShortcuts({
-        'ctrl+/' : () => toggleCommandPalette(),
+        'ctrl+/': () => toggleCommandPalette(),
     }, false, true)
 
-    const resetGame = () => {
+    function resetGame(announceFarmReset: boolean = true): void {
         farmManager.reset();
         setTileData(farmManager.getTileState());
         FarmEvents.dispatch.resetSummaries();
-        A11yAnnouncer.announce(`Farm reset. Day ${farmManager.getDay()}.`, 0);
-    };
+        if (announceFarmReset) A11yAnnouncer.announce(`Farm reset. Day ${farmManager.getDay()}.`, 0);
+    }
+
+    const handleResetGame = () => {resetGame(true)};
+    const handleScreenReaderModeButton = () => {setScreenReaderMode(toggleScreenReaderMode(true))};
 
     const changeLevel = (levelNum: string | number) => {
         setLevel(levelNum);
-        resetGame();
         A11yAnnouncer.announce(`Level changed to ${getLevelConfig(levelNum)?.label}. Day ${farmManager.getDay()}.`, 0);
-    };
+        resetGame(false);
+ };
 
     const readSummaries = () => {
         if (liveRegionRef.current) {
@@ -167,14 +218,11 @@ function App({mode = 'production'}: AppProps) {
 
     const toggleCommandPalette = () => {
         setCommandPaletteOpen(!isCommandPaletteOpen);
-
     };
 
-    const toggleRunMode = () => {
-        setRunMode(prevMode => (prevMode === 'all' ? 'day' : 'all'));
-        resetGame();
+    const handleRunModeChange = (newMode: "all" | "day") => {
+        setRunMode(newMode);
     };
-
 
     const handleCommandSelect = (command: Command) => {
         setPendingCommand(command);
@@ -196,6 +244,14 @@ function App({mode = 'production'}: AppProps) {
                 summaries={summaries}
                 warnings={warnings}
             />
+            <InfoModal
+                isOpen={isInfoOpen}
+                onClose={() => setIsInfoOpen(false)}
+            />
+            <ShortcutsModal
+            isOpen={isShortcutsOpen}
+            onClose={() => setIsShortcutsOpen(false)}
+            />
             <ErrorDialog
                 message={errorMessage}
                 onClose={() => setErrorMessage(null)}
@@ -206,7 +262,7 @@ function App({mode = 'production'}: AppProps) {
                     onClose={() => setCommandPaletteOpen(false)}
                     onCommandSelect={handleCommandSelect}
                     resetGame={resetGame}
-                    runMode={runModeRef.current}
+                    setScreenReaderModeProp={setScreenReaderMode}
                 />
             )}
 
@@ -225,7 +281,7 @@ function App({mode = 'production'}: AppProps) {
                             <span className="divider" aria-hidden="true">|</span>
 
                             <h2 id="attr-header" className="sr-only">Attributed sources</h2>
-                            <a href="https://developers.google.com/blockly" target="_blank" rel="noopener noreferrer">
+                            <a href="https://www.blockly.com" target="_blank" rel="noopener noreferrer">
                                 <img src={blocklyAttr} alt="Blockly website" className="built-with-blockly-badge"/>
                             </a>
                             <a href="https://www.makersmakingchange.com/" target="_blank" rel="noopener noreferrer">
@@ -239,7 +295,8 @@ function App({mode = 'production'}: AppProps) {
 
                     <div className="controls-bar" tabIndex={0} aria-labelledby={'controls-heading'}>
                         <h2 id="controls-heading" className="sr-only">Farm Controls</h2>
-                        <button onClick={resetGame}>Reset Farm</button>
+                        <button onClick={handleScreenReaderModeButton}>Screen Reader Mode {screenReaderMode ? "On" : "Off"}</button>
+                        <button onClick={handleResetGame}>Reset Farm</button>
                         <LevelSelector
                             onChange={changeLevel}
                             levels={mode === 'internal' ? SCENARIO_LEVELS : LEVELS}
@@ -248,25 +305,35 @@ function App({mode = 'production'}: AppProps) {
                 </header>
 
                 <div className="App-bottom-panel">
-                    <main id="main-content">
-                        <h2 className="sr-only">Instructions and Workspace</h2>
+                    <main id="main-content" aria-labelledby={"mainContentLabel"} tabIndex={0}>
+                        <h2 id="mainContentLabel" className="sr-only">Instructions and Workspace</h2>
                         <Instructions level={level} />
                         <BlocklyWorkspace
                             level={level}
                             runMode={runMode}
+                            onRunModeChange={handleRunModeChange}
                         />
                     </main>
 
                     <div className="game-panel" id="game-panel">
                         <h2 className="sr-only">Farm Stats</h2>
                         <div className="game-container" id="gameContainer">
-                            <div
-                                className="farm-info"
-                                aria-label={`Day ${farmManager.getDay()}, ${farmManager.getCropsHarvested()} crops harvested`}
-                                tabIndex={0}
-                            >
-                                Day: <span id="dayCount">{farmManager.getDay()}</span> |
-                                Harvested: <span id="harvestCount">{farmManager.getCropsHarvested()}</span>
+                            <div className="farm-info">
+                                <div className="farm-info-day" tabIndex={0}>
+                                    Day: <span id="dayCount">{farmManager.getDay()}</span>
+                                </div>
+                                <div className="farm-info-harvested" tabIndex={0}
+                                     aria-label={FarmA11y.getHarvestLabel(farmManager.getHarvestedByCrop())}>
+                                    Harvested
+                                    {Object.entries(farmManager.getHarvestedByCrop()).map(([type, count]) => (
+                                        <div className="harvest-plant-tag" key={type}>
+                                            <span className="harvest-tag-emoji">
+                                                {farmManager.getCropEmoji(Number(type) as CropType)}
+                                            </span>
+                                            <span className="harvest-tag-count">{count}</span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                             <FarmGrid
                                 tiles={tileData}

@@ -24,9 +24,9 @@
     --coord-label-size: 15px;
 
     /* Farm tile colors */
+    --tile-bg: #836248;
     --tile-empty: #8B4513;
-    --tile-watered: #386641;
-    --tile-planted: #6a994e;
+    --tile-watered: #371d09;
 
     /* Font */
     --instruction-font-size: 1rem;
@@ -290,7 +290,6 @@ button:hover {
     place-items: center;
     border: 2px solid #888;
     padding: 10px;
-    padding-bottom: 20px;
     border-radius: 8px;
     margin: 0 auto;
     gap: 4px;
@@ -304,7 +303,6 @@ button:hover {
 .tile {
     width: 100%;
     aspect-ratio: 1;
-    --tile-bg: #836248;
     background-color: var(--tile-bg);
     border: 2px solid #5D4037;
     border-radius: 4px;
@@ -323,16 +321,12 @@ button:hover {
     z-index: 9999;
 }
 
-.tile-1, .tile-2, .tile-3 {
-    --tile-bg: #8FAD7D;
-}
-
 .tile-watered {
-    --tile-bg: #386641;
+    --tile-bg: var(--tile-watered);
 }
 
 .tile-watered.tile-0 {
-    --tile-bg: #462e22;
+    --tile-bg: var(--tile-watered);
 }
 
 .farm-info {
@@ -340,6 +334,32 @@ button:hover {
     font-size: 18px;
     width: 100%;
     /*font-weight: bold;*/
+}
+
+.farm-info-harvested {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.harvest-plant-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.3rem;
+
+    background: #1e1e1ee6;
+    border: 2px solid #888;
+    border-radius: 8px;
+}
+
+.harvest-tag-emoji {
+    font-size: 1.5rem;
+}
+
+.harvest-tag-count {
+    font-weight: bold;
 }
 
 .coord-label {
@@ -357,7 +377,7 @@ button:hover {
 /* Blockly Panel */
 .blockly-panel {
     width: 100%;
-    height: 83%;
+    height: 80%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -387,18 +407,18 @@ button.run-code-button {
 }
 
 button.run-code-button.all {
-    background-color: #d6611a;
+    background-color: #8D4111;
 }
 
 button.run-code-button.day {
-    background-color: #3c9c18;
+    background-color: #328415;
 }
 
 .run-code-button:hover {
     background-color: #bf4a02;
 }
 
-.run-code-button:disabled {
+.disabled {
     cursor: not-allowed;
     opacity: 0.4;
 }

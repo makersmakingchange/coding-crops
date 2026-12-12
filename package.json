@@ -1,6 +1,6 @@
 {
-  "name": "farmSim",
-  "version": "2.0.0",
+  "name": "CodingCrops",
+  "version": "3.2.3",
   "description": "Learn to code with Blockly in a farm",
   "main": "index.js",
   "scripts": {
@@ -33,6 +33,7 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@types/react-router-dom": "^5.3.3",
+    "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^6.7.1",
     "html-webpack-plugin": "^5.5.0",
     "source-map-loader": "^4.0.1",
@@ -45,12 +46,12 @@
   },
   "dependencies": {
     "@blockly/field-colour": "^6.0.4",
-    "@blockly/keyboard-navigation": "^3.0.3",
     "@blockly/plugin-cross-tab-copy-paste": "^8.0.1",
+    "@blockly/plugin-workspace-search": "^13.4.0",
     "@blockly/theme-dark": "^8.0.1",
-    "@blockly/toolbox-search": "^3.1.9",
+    "@blockly/toolbox-search": "13.4.0",
     "@microbit/keyosd": "^0.1.2",
-    "blockly": "^12.0.0",
+    "blockly": "^13.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.6"

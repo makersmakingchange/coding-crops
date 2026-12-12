@@ -5,7 +5,7 @@
  */
 
 import {Order} from 'blockly/javascript';
-import * as Blockly from 'blockly/core';
+import * as Blockly from 'blockly';
 
 // Export all the code generators for our custom blocks,
 // but don't register them with Blockly yet.
@@ -39,13 +39,14 @@ forBlock['plant'] = function (
 ) {
     const row = generator.valueToCode(block, 'ROW', Order.ASSIGNMENT) || 1;
     const col = generator.valueToCode(block, 'COLUMN', Order.ASSIGNMENT) || 1;
+    const type = block.getFieldValue('TYPE') || 'Sunflower';
 
     return `
-        (function(row, col) {
+        (function(row, col, type) {
             farmManager.enqueue(() => {
-                farmManager.plant(row, col);
+                farmManager.plant(row, col, type);
             });
-        })(${row}, ${col});
+        })(${row}, ${col}, "${type}");
     `;
 };
 
@@ -91,4 +92,36 @@ forBlock['begin_farm'] = function (
 ) {
     const statements = generator.statementToCode(block, 'STATEMENTS');
     return `${statements}`;
+};
+
+forBlock['if_tile_state'] = function (
+    block: Blockly.Block,
+    generator: Blockly.CodeGenerator,
+) {
+    const row = generator.valueToCode(block, 'ROW', Order.NONE) || 1;
+    const col = generator.valueToCode(block, 'COLUMN', Order.NONE) || 1;
+    const state = block.getFieldValue('STATE') || 'EMPTY';
+
+    // These must be statement inputs on the block definition:
+    // - DO (required)
+    // - ELSE (optional)
+    let doBranch = generator.statementToCode(block, 'DO') || '';
+    doBranch = generator.prefixLines(doBranch, generator.INDENT);
+
+    let elseBranch = generator.statementToCode(block, 'ELSE') || '';
+
+    let code =
+        `farmManager.enqueueIf(() => {\n` +
+        `  if (farmManager.checkTileState(${row}, ${col}, "${state}")) {\n` +
+        `${doBranch}` +
+        `  }`;
+
+    if (elseBranch) {
+        elseBranch = generator.prefixLines(elseBranch, generator.INDENT);
+        code += ` else {\n${elseBranch}  }`;
+    }
+
+    code += `\n});\n`;
+
+    return code;
 };

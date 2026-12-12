@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {chainBlocks, BlockDef, processBlocks} from "../levelManager";
-import {nextDayBlock, plantBlock, waterBlock} from "./levelBuilder";
+import {BlockDef, processBlocks} from "../../levelManager";
+import {plantBlock} from "../levelBuilder";
 
 const numShadow = (num: number) => ({
     type: 'math_number',
@@ -14,10 +14,6 @@ const numShadow = (num: number) => ({
 
 const level2Actions: BlockDef[] = [
     plantBlock(1, 1),
-    waterBlock(1, 1),
-    nextDayBlock,
-    waterBlock(1, 1),
-    nextDayBlock,
 ];
 
 const repeatBlock: BlockDef = {

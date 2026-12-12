@@ -1,5 +1,5 @@
 .instructions-panel {
-    height: 15%;
+    height: 18%;
     background-color: #333;
     padding: 10px 20px;
     font-family: Arial, sans-serif;
@@ -9,6 +9,17 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6),
                 0 1px 0 rgba(255, 255, 255, 0.05);
     margin: 8px;
+    --title-font-size: clamp(0.9rem, 1.5vh, 1.4rem);
+    --instruction-font-size: clamp(0.9rem, 1.5vh, 1.5rem);
+    position: relative;
+
+    overflow-y: auto;
+}
+
+.instructions-container {
+    display: flex;
+    flex-direction: column;
+    height: 15%;
 }
 
 .instructions-header {
@@ -16,12 +27,21 @@
     justify-content: space-between;
 }
 
-.instructions-goal-section {
-    width: 40%;
+.instructions-content {
+    width: 85%;
+}
+
+.instructions-nav {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
 }
 
 .instructions-heading {
-    font-size: var(--instruction-font-size);
+    font-size: var(--title-font-size);
     color: #e0e0e0;
 }
 
@@ -31,13 +51,13 @@
     align-items: center;
 }
 
-.hint-button {
+.instructions-panel.button {
     background: linear-gradient(145deg, #1e6091, #184e77);
     color: #ffffff;
     border: none;
     padding: 8px 16px;
-    min-width: 110px;
-    height: 36px;
+    /*min-width: 110px;*/
+    /*max-height: 36px;*/
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6),
@@ -57,4 +77,134 @@
     width: 60%;
     white-space: pre-wrap;
     text-align: right;
+}
+
+button.icon {
+    padding: 0.2rem;
+    object-fit: contain;
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+#stepNumber {
+    font-size: 0.8rem;
+}
+
+/*Block Reference Styles*/
+.instructions-content span[class^="block-"]:not(.block-input),
+.instructions-content span[class^="category-"] {
+    font: var(--instruction-font-size) "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
+    display: inline-block;
+    padding: 4px 8px;
+    margin: 0 2px;
+    border-radius: 4px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+.block-default {
+    background: #666;
+}
+
+.block-harvest {
+    background: #a55b5b;
+}
+
+.block-plant {
+    background: #5ba55b;
+}
+
+.block-next-day {
+    background: #d1a600;
+}
+
+.block-water {
+    background: #5b80a5;
+}
+
+.block-begin {
+    background: #793E02;
+}
+
+.block-logic {
+    background: rgb(91, 128, 165);
+}
+
+.block-loops {
+    background: rgb(91, 165, 91);
+}
+
+.block-math {
+    background: rgb(91, 103, 165);
+}
+
+.block-variables {
+    background: rgb(165, 91, 128);
+}
+
+.instructions-content .block-input {
+    display: inline-block;
+    background: #fff;
+    border-radius: 0.7rem;
+    border: 0.5px solid #44607c;
+    color: #44607c;
+    padding: 0.1rem 0.65rem;
+    margin: 0 3px;
+    font-weight: 600;
+}
+
+.instructions-content .crop-block-input {
+    border-radius: 0.1rem;
+    border: 0.5px solid #44607c;
+    padding: 0.2rem 0.3rem;
+}
+
+.instructions-content .block-input.block-variables {
+    color: #fff;
+    background: rgb(165, 91, 128);
+}
+
+/*Category styles*/
+.instructions-content span[class^="category-"] {
+    background-color: #666;
+}
+
+.category-farm {
+    border-left: 5px solid #5CA699;
+}
+
+.category-logic {
+    border-left: 5px solid rgb(91, 128, 165);
+}
+
+.category-loops {
+    border-left: 5px solid rgb(91, 165, 91);
+}
+
+.category-math {
+    border-left: 5px solid rgb(91, 103, 165);
+}
+
+.category-variables {
+    border-left: 5px solid rgb(165, 91, 128);
+}
+
+/*Button styles*/
+.instructions-content span[class^="button-"] {
+    font: bold var(--instruction-font-size) "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 50px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+.button-run-all-days {
+    background: #8D4111;
+}
+
+.button-run-one-day {
+    background: #328415;
 }

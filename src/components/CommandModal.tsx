@@ -7,9 +7,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import '../styles/CommandModal.css';
 import BlocklyWorkspace from "./BlocklyWorkspace";
-import {focusBlocklyWorkspace} from "../blockly/blocklySetup";
+import {focusBlocklyWorkspace, setScreenReaderMode} from "../blockly/blocklySetup";
 import {useToggleModal} from "../hooks/useToggleModal";
 import {toggleShortcutDialog} from "../blockly/blocklySetup";
+import AudioManager, {SoundEffect} from "../audio/AudioManager";
 
 export type Command = {
     label: string;
@@ -21,10 +22,10 @@ type CommandModalProps = {
     onClose: () => void;
     onCommandSelect: (command: Command) => void;
     resetGame: () => void;
-    runMode: "day" | "all";
+    setScreenReaderModeProp: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-const CommandModal: React.FC<CommandModalProps> = ({ isOpen, onClose, onCommandSelect, resetGame, runMode }) => {
+const CommandModal: React.FC<CommandModalProps> = ({ isOpen, onClose, onCommandSelect, resetGame, setScreenReaderModeProp }) => {
     const [query, setQuery] = useState('');
     const [activeIndex, setActiveIndex] = useState(0);
 
@@ -36,21 +37,30 @@ const CommandModal: React.FC<CommandModalProps> = ({ isOpen, onClose, onCommandS
 
     const handleCancel = (e: React.SyntheticEvent) => {
         e.preventDefault();
+        AudioManager.play(SoundEffect.OpenModal);
         onClose();
     };
 
     const commands: Command[] = [
-        { label: 'Run Code', action: () => (document.querySelector('#runCodeButton') as HTMLElement)?.click() },
+        { label: 'Run All Days', action: () => (document.querySelector('#runAllButton') as HTMLElement)?.click() },
+        { label: 'Run One Day', action: () => (document.querySelector('#runDayButton') as HTMLElement)?.click() },
         { label: 'Go to Toolbox', action: () => (document.querySelector('.blocklyToolbox') as HTMLElement)?.focus() },
         { label: 'Go to Workspace', action: () => focusBlocklyWorkspace() },
-        { label: 'Go to Farm Field', action: () => (document.querySelector('.tile') as HTMLElement)?.focus() },
+        { label: 'Go to Farm', action: () => (document.querySelector('.tile') as HTMLElement)?.focus() },
         { label: 'Go to Instructions Panel', action: () => (document.querySelector('#instructionsPanel') as HTMLElement)?.focus() },
         { label: 'Go to Level Button', action: () => (document.querySelector('.level-selector') as HTMLElement)?.focus() },
         { label: 'Go to Run Code Button', action: () => (document.querySelector('.run-code-button') as HTMLElement)?.focus() },
-        { label: 'Go to Updates Button', action: () => (document.querySelector('.update-button') as HTMLElement)?.focus() },
         { label: 'Reset Farm', action: () => resetGame() },
         { label: 'Show Updates', action: () => (document.querySelector('.update-button') as HTMLElement)?.click() },
         { label: 'Open Shortcuts Menu', action: () => toggleShortcutDialog() },
+        { label: 'Turn Screen Reader Mode On', action: () => {
+                setScreenReaderMode(true, true);
+                setScreenReaderModeProp(true);
+            } },
+        { label: 'Turn Screen Reader Mode Off', action: () => {
+                setScreenReaderMode(false, true);
+                setScreenReaderModeProp(false);
+            } },
     ];
 
     const filteredCommands = commands.filter(cmd => cmd.label.toLowerCase().includes(query.toLowerCase()));
@@ -69,8 +79,6 @@ const CommandModal: React.FC<CommandModalProps> = ({ isOpen, onClose, onCommandS
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'ArrowDown') {
             e.preventDefault();
-            const previouslyFocused = document.activeElement as HTMLElement;
-            console.log("Previously focused element:", previouslyFocused);
             if (document.activeElement?.id === 'commandInput') {
                 document.getElementById('command-0')?.focus();
                 setActiveIndex(0);

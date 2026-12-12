@@ -9,6 +9,7 @@ import { useToggleModal } from "../hooks/useToggleModal";
 import blocklyAttr from '../assets/built-with-blockly-badge.png';
 import mmcLogo from '../assets/MMC_Logo_White.svg';
 import nssLogo from '../assets/NSS_Logo_White.svg';
+import AudioManager, {SoundEffect} from "../audio/AudioManager";
 
 type Props = {
     isOpen: boolean;
@@ -22,6 +23,7 @@ export function VersionModal({ isOpen, onClose }: Props) {
 
     const handleCancel = (e: React.SyntheticEvent) => {
         e.preventDefault();
+        AudioManager.play(SoundEffect.OpenModal);
         onClose();
     };
 
@@ -37,9 +39,12 @@ export function VersionModal({ isOpen, onClose }: Props) {
 
             <div className="version-modal-content">
                 <div style={{ whiteSpace: "pre-line" }}>
-                    <b>v{__APP_VERSION__}</b>
-                    {"\n"}• blockly: add-screen-reader-support-experimental
-                    {"\n"}• blockly-keyboard-experimentation: add-screen-reader-support-experimental
+                    Blockly is an open-source developer library from the Raspberry Pi Foundation, originally developed at Google. It creates a visual programming interface that uses drag-and-drop blocks.
+                    Read more about our project <a href="https://www.makersmakingchange.com/blockly" target="_blank" rel="noopener noreferrer">here</a>.
+
+                    {"\n"}
+                    {"\n"}<b>v{__APP_VERSION__}</b>
+                    {"\n"}• blockly: v{__BLOCKLY_VERSION__}
                     {"\n"}• Commit: {__GIT_HASH__}
                     {"\n"}• Build:{" "}
                     {new Date(__BUILD_DATE__).toLocaleString("en-US", {
@@ -79,9 +84,15 @@ export function VersionModal({ isOpen, onClose }: Props) {
             </div>
             <br/>
             <div className="attr-icons">
-                <img src={blocklyAttr} alt="Built with Blockly" className="built-with-blockly-badge" aria-hidden="true"/>
-                <img src={mmcLogo} alt="Makers Making Change logo" className="nss-mmc-logo" aria-hidden="true"/>
-                <img src={nssLogo} alt="Neil Squire Society logo" className="nss-mmc-logo" aria-hidden="true"/>
+                <a href="https://www.blockly.com" target="_blank" rel="noopener noreferrer">
+                    <img src={blocklyAttr} alt="Blockly website" className="built-with-blockly-badge" aria-hidden="true"/>
+                </a>
+                <a href="https://www.makersmakingchange.com/" target="_blank" rel="noopener noreferrer">
+                    <img src={mmcLogo} alt="Makers Making Change website" className="nss-mmc-logo" aria-hidden="true"/>
+                </a>
+                <a href="https://www.neilsquire.ca/" target="_blank" rel="noopener noreferrer">
+                    <img src={nssLogo} alt="Neil Squire Society website" className="nss-mmc-logo" aria-hidden="true"/>
+                </a>
             </div>
 
             <form method="dialog" className="dialog-footer">
