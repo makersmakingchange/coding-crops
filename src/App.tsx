@@ -31,7 +31,6 @@ import {FarmEvents} from "./farm/FarmEvents";
 import {useKeyboardShortcuts} from "./hooks/useKeyboardShortcuts";
 import {useFarmEndDay} from "./hooks/useFarmEndDay";
 import {
-    focusBlocklyToolbox,
     focusBlocklyWorkspace,
     toggleScreenReaderMode,
 } from "./blockly/blocklySetup";

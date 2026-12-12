@@ -1,8 +1,6 @@
 import {useRef} from "react";
 import {useToggleModal} from "../hooks/useToggleModal";
 import AudioManager, {SoundEffect} from "../audio/AudioManager";
-import {useKeyboardShortcuts} from "../hooks/useKeyboardShortcuts";
-import {focusBlocklyToolbox, focusBlocklyWorkspace, toggleShortcutDialog} from "../blockly/blocklySetup";
 
 interface InfoModalProps {
     isOpen: boolean;

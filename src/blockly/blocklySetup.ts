@@ -117,7 +117,6 @@ export function showScreenreaderModeHint(
 // from Blockly: toggle screenreader mode
 export function toggleScreenReaderMode(showHint: boolean = false) {
     const enabled = !Blockly.keyboardNavigationController.getScopeChangeAudioCuesEnabled();
-    const ws = Blockly.common.getWorkspaceById(workspaceId) as WorkspaceSvg;
 
     setScreenReaderMode(enabled, showHint);
     return enabled;

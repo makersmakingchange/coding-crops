@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {BlockDef, chainBlocks, processBlocks} from "../../levelManager";
+import {BlockDef, processBlocks} from "../../levelManager";
 import {
     countWithVarBlock,
     nextDayBlock,
