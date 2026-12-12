@@ -69,7 +69,7 @@ const UpdatesModal: React.FC<UpdatesModalProps> = ({
         corn: "🌽",
         pumpkin: "🎃",
         pumpkins: "🎃"
-    }
+    };
 
     const renderTextWithEmoji = (text: string) => {
         const plantPattern = new RegExp(

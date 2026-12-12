@@ -138,14 +138,8 @@ export class FarmManager {
             return false;
         }
 
-        console.log("r: ", r, "c: ", c);
-
         const tile: TileState = this.grid[r][c].getTileState();
-        console.log("Tile: ", tile);
-        console.log("Tile growth stage ", tile.growthStage.toString());
-        console.log("state checked: ", state, GrowthStage[state as keyof typeof GrowthStage]);
         if (state == "WATERED") {
-            console.log("reach watered")
             return tile.watered;
         } else if (state == "NOT EMPTY") {
             return tile.growthStage != GrowthStage.EMPTY;
@@ -331,7 +325,6 @@ export class FarmManager {
         if (!this.generatedCode) return;
 
         try {
-            console.log("Running all blocks:\n", this.generatedCode);
 
             this.executeGeneratedCode();
 
@@ -347,7 +340,6 @@ export class FarmManager {
     // Run up to the block/action before Next Day until the next click
     async runDay() {
         if (this.actionQueue.length === 0) {
-            console.log("No actions left.");
             this.isPausedAtNextDay = false;
             return;
         }
@@ -355,17 +347,14 @@ export class FarmManager {
         try {
             while (this.actionQueue.length > 0) {
                 const action = this.actionQueue[0]!;
-                console.log("Running action:", action);
 
                 if ((action as any).isNextDay) {
                     if (!this.isPausedAtNextDay) {
-                        console.log("Next Day block reached. Pausing until next click.");
                         A11yAnnouncer.announce(`Running Day ${this.day}.`, 0);
                         FarmEvents.dispatch.endDay();
                         this.isPausedAtNextDay = true;
                         return;
                     } else {
-                        console.log("Executing nextDay now.");
                         this.actionQueue.shift()!();
                         await new Promise(r => setTimeout(r, 300));
                         this.isPausedAtNextDay = false;

@@ -27,7 +27,6 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
                                                       onRunModeChange }) => {
     const blocklyDiv = useRef<HTMLDivElement>(null);
     const workspaceRef = useRef<WorkspaceSvg | null>(null);
-    const runModeRef = useRef(runMode);
     const [isRunning, setIsRunning] = useState(false);
     const wasRunning = useRef(false);
 
@@ -106,7 +105,6 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
 
         if (runMode === "day") {
             if (!farmManager.hasActions?.()) {
-                console.log("Starting 1-Day run: loading code");
                 farmManager.reset();
                 FarmEvents.dispatch.resetSummaries();
                 farmManager.storeGeneratedCode(code);

@@ -144,39 +144,30 @@ function App({mode = 'production'}: AppProps) {
 
     useKeyboardShortcuts({
         gt: () => {
-            console.log("Go to Toolbox");
             (document.querySelector('.blocklyToolbox') as HTMLElement | null)?.focus();
         },
         gu: () => {
-            console.log("Go to Updates button");
             (document.querySelector('.update-button') as HTMLElement | null)?.focus();
         },
         gr: () => {
-            console.log("Go to Run All Day button");
             (document.querySelector('#runAllButton') as HTMLElement | null)?.focus();
         },
         gc: () => {
-            console.log("Go to farm controls");
             (document.querySelector('.controls-bar') as HTMLElement | null)?.focus();
         },
         gf: () => {
-            console.log("Go to farm grid");
             (document.querySelector('.tile') as HTMLElement | null)?.focus()
         },
         gi: () => {
-            console.log("Go to instructions panel");
             (document.querySelector('.instructions-panel') as HTMLElement | null)?.focus()
         },
         ra: () => {
-            console.log("Run all day");
             (document.querySelector('#runAllButton') as HTMLElement | null)?.click();
         },
         ro: () => {
-            console.log("Run one day");
             (document.querySelector('#runDayButton') as HTMLElement | null)?.click();
         },
         'shift+a': () => {
-            console.log("Toggle screenreader mode");
             toggleScreenReaderMode(true);
         }
     }, true);
@@ -227,11 +218,6 @@ function App({mode = 'production'}: AppProps) {
 
     const toggleCommandPalette = () => {
         setCommandPaletteOpen(!isCommandPaletteOpen);
-    };
-
-    const toggleRunMode = () => {
-        setRunMode(prevMode => (prevMode === 'all' ? 'day' : 'all'));
-        resetGame();
     };
 
     const handleRunModeChange = (newMode: "all" | "day") => {
