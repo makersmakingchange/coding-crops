@@ -133,6 +133,9 @@ const BlocklyWorkspace: React.FC<BlocklyProps> = ({
         <div className="blockly-panel">
             <h2 id="code-workspace-heading"
                 className="sr-only">Code Workspace</h2>
+            {/* Referenced by aria-labelledby on the Blockly toolbox (see labelToolbox) */}
+            <h3 id="toolbox-heading"
+                className="sr-only">Toolbox</h3>
             <div id="blocklyDiv" ref={blocklyDiv}></div>
             <div className="run-controls">
                 <button
