@@ -273,17 +273,44 @@ export class FarmManager {
     }
 
     insertActions(actions: (() => void)[]) {
-        this.actionQueue.unshift(...actions.reverse());
+        this.actionQueue.unshift(...actions);
     }
 
     // Enqueue the if condition
+    // enqueueIf(
+    //     condition: () => boolean,
+    //     actions: (() => void)[]
+    // ) {
+    //     this.enqueue(() => {
+    //         if (condition()) {
+    //             this.insertActions(actions);
+    //         }
+    //     });
+    // }
+
     enqueueIf(
         condition: () => boolean,
-        actions: (() => void)[]
+        buildActions: () => void,
+        buildElseActions?: () => void
     ) {
         this.enqueue(() => {
-            if (condition()) {
-                this.insertActions(actions);
+            const parentQueue = this.actionQueue;
+            this.actionQueue = [];
+
+            try {
+                if (condition()) {
+                    buildActions();
+                } else {
+                    buildElseActions?.();
+                }
+
+                const branchActions = this.actionQueue;
+
+                this.actionQueue = parentQueue;
+                this.insertActions(branchActions);
+            } catch (error) {
+                this.actionQueue = parentQueue;
+                throw error;
             }
         });
     }
