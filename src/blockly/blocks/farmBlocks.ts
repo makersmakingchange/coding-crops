@@ -125,8 +125,8 @@ const if_tile_state = {
                 ['not empty', 'NOT EMPTY'],
                 ['watered', 'WATERED'],
                 ['a seedling', 'SEEDLING'],
-                ['a young plant', 'GROWING'],
-                ['ready for harvesting', 'MATURE'],
+                ['a growing plant', 'GROWING'],
+                ['ready to harvest', 'MATURE'],
             ],
         },
         {
